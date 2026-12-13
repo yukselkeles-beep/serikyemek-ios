@@ -18,7 +18,7 @@ workflows:
         XCODE_PROJECT: "ios/App/App.xcodeproj"
         XCODE_SCHEME: "App"
         # App Store Connect'te uygulamanin sayisal Apple ID'si (README'ye bakin)
-        APP_STORE_APPLE_ID: "BURAYA_SAYISAL_ID"
+        APP_STORE_APPLE_ID: "6846817568"
     scripts:
       - name: Bagimliliklari kur
         script: |
