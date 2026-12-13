@@ -1,0 +1,49 @@
+# Serik Yemek iOS - Codemagic derleme ayari
+# Calistirinca: bulutta bir Mac'te derler, imzalar ve TestFlight'a yukler.
+# Basmadan once README.md'deki "APP_STORE_APPLE_ID" ve "integrations" adimlarini yapin.
+workflows:
+  ios-testflight:
+    name: Serik Yemek iOS (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: SerikYemek-ASC
+    environment:
+      node: latest
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.yuksel.serikyemek
+      vars:
+        XCODE_PROJECT: "ios/App/App.xcodeproj"
+        XCODE_SCHEME: "App"
+        # App Store Connect'te uygulamanin sayisal Apple ID'si (README'ye bakin)
+        APP_STORE_APPLE_ID: "BURAYA_SAYISAL_ID"
+    scripts:
+      - name: Bagimliliklari kur
+        script: |
+          node -v
+          npm ci
+      - name: Capacitor senkronize et
+        script: |
+          npx cap sync ios
+      - name: Imzalama profillerini uygula
+        script: |
+          xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Build numarasini artir
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          case "$LATEST" in ''|*[!0-9]*) LATEST=0 ;; esac
+          NEW=$((LATEST + 1))
+          echo "Yeni build numarasi: $NEW"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEW;/g" "$XCODE_PROJECT/project.pbxproj"
+      - name: IPA olustur
+        script: |
+          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

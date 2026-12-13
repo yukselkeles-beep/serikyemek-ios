@@ -1,0 +1,27 @@
+{
+  "appId": "com.yuksel.serikyemek",
+  "appName": "Serik Yemek",
+  "webDir": "www",
+  "server": {
+    "url": "https://serikyemek.com",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": ["serikyemek.com", "*.serikyemek.com"]
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#f3efff",
+    "appendUserAgent": "SerikYemekApp/1.0"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#4c1fb0",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT"
+    }
+  }
+}
